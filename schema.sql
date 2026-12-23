@@ -1,12 +1,15 @@
 DROP TABLE IF EXISTS visits, outings, tickets, allocations, staff, rooms, visitors, students, hostels CASCADE;
 
+-- Integer equality inside a GiST exclusion constraint needs btree_gist.
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
 -- Buildings. Each hostel is one row; rooms and staff point at it.
+-- Room count is SELECT COUNT(*) FROM rooms, not a column that can drift.
 CREATE TABLE hostels (
-    hostel_id   SERIAL PRIMARY KEY,
-    name        TEXT NOT NULL UNIQUE,
-    has_ac      BOOLEAN NOT NULL DEFAULT FALSE,
-    total_rooms INTEGER NOT NULL CHECK (total_rooms > 0),
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    hostel_id  SERIAL PRIMARY KEY,
+    name       TEXT NOT NULL UNIQUE,
+    has_ac     BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Residents and former residents. Category and status are constrained enumerations.
@@ -49,6 +52,7 @@ CREATE TABLE rooms (
 );
 
 -- A student's stay in a room. end_date NULL means they still live there.
+-- No two stays for the same student may overlap. Room capacity is not enforced here.
 CREATE TABLE allocations (
     allocation_id SERIAL PRIMARY KEY,
     student_id    INTEGER NOT NULL REFERENCES students (student_id),
@@ -56,7 +60,11 @@ CREATE TABLE allocations (
     start_date    DATE NOT NULL,
     end_date      DATE,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CHECK (end_date IS NULL OR end_date > start_date)
+    CHECK (end_date IS NULL OR end_date > start_date),
+    CONSTRAINT no_overlapping_stays EXCLUDE USING gist (
+        student_id WITH =,
+        daterange(start_date, COALESCE(end_date, 'infinity'::date), '[)') WITH &&
+    )
 );
 
 -- Maintenance and mess complaints. Room, reporter, and assignee may be unset.
@@ -103,3 +111,14 @@ CREATE TABLE outings (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (returned_at IS NULL OR returned_at > left_at)
 );
+
+-- Foreign keys are not indexed automatically. These cover the joins and "open tickets".
+CREATE INDEX ON rooms (hostel_id);
+CREATE INDEX ON staff (hostel_id);
+CREATE INDEX ON allocations (student_id);
+CREATE INDEX ON allocations (room_id);
+CREATE INDEX ON tickets (room_id);
+CREATE INDEX ON tickets (assigned_to);
+CREATE INDEX ON tickets (status);
+CREATE INDEX ON visits (student_id);
+CREATE INDEX ON outings (student_id);
