@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hostel Management</title>
+<style>
+  :root {
+    --paper:   #faf8f5;
+    --surface: #ffffff;
+    --line:    #ebe5dd;
+    --line-soft: #f3efe9;
+    --ink:     #1c1917;
+    --muted:   #7c7268;
+    --accent:  #0f766e;
+    --accent-soft: #e6f2f0;
+    --amber:   #b45309;
+    --amber-soft: #fdf3e3;
+    --red:     #b4332b;
+    --red-soft: #fbeceb;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 32px; }
+
+  header { padding: 56px 0 0; }
+  h1 {
+    margin: 0;
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-size: 34px; font-weight: 600; letter-spacing: -0.02em;
+  }
+  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+
+  .strip {
+    display: flex; gap: 48px; flex-wrap: wrap;
+    margin: 36px 0 44px; padding: 24px 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .stat .n {
+    font-family: ui-serif, Georgia, serif;
+    font-size: 36px; font-weight: 600; letter-spacing: -0.02em;
+    line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .stat .l {
+    margin-top: 7px; font-size: 12px; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+  }
+  .stat.alert .n { color: var(--red); }
+
+  h2 {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 16px;
+  }
+  section { margin-bottom: 52px; }
+
+  .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 22px 24px 20px;
+  }
+  .card h3 {
+    margin: 0; font-size: 15px; font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .card .free {
+    margin: 16px 0 0;
+    font-family: ui-serif, Georgia, serif;
+    font-size: 40px; font-weight: 600; line-height: 1;
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  }
+  .card .free em { font-family: inherit; font-style: normal; }
+  .card .unit { font-size: 14px; color: var(--muted); margin-left: 7px;
+                font-family: ui-sans-serif, sans-serif; }
+  .bar {
+    height: 7px; background: var(--line-soft); border-radius: 99px;
+    margin: 20px 0 10px; overflow: hidden;
+  }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .bar i.high { background: var(--amber); }
+  .bar i.full { background: var(--red); }
+  .card .sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 13px 20px; text-align: left; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    background: #fdfcfa; border-bottom: 1px solid var(--line);
+  }
+  td {
+    padding: 13px 20px; border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fdfcfa; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.dim { color: var(--muted); }
+
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.01em;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.red   { background: var(--red-soft);   color: var(--red); }
+  .pill.grey  { background: var(--line-soft);  color: var(--muted); }
+
+  .empty { padding: 28px 20px; color: var(--muted); font-size: 14px; }
+  footer { padding: 0 0 72px; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Hostel Management</h1>
+    <p class="tagline">Alaknanda · Kaveri · Saraswati — Netaji Subhas University of Technology</p>
+  </header>
+
+  <div class="strip" id="strip"></div>
+
+  <section>
+    <h2>Occupancy by hostel</h2>
+    <div class="cards" id="hostels"></div>
+  </section>
+
+  <section>
+    <h2>Maintenance backlog · open over 30 days</h2>
+    <div id="tickets"></div>
+  </section>
+
+  <section>
+    <h2>Signed out right now</h2>
+    <div id="outings"></div>
+  </section>
+
+  <section>
+    <h2>Active students awaiting a room</h2>
+    <div id="unallocated"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const esc = s => String(s ?? "").replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+
+async function get(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(path + " → " + res.status);
+  return res.json();
+}
+
+function table(rows, cols) {
+  if (!rows.length) return '<div class="panel"><p class="empty">Nothing to show.</p></div>';
+  const head = cols.map(c => `<th${c.num ? ' style="text-align:right"' : ""}>${c.label}</th>`).join("");
+  const body = rows.map(r =>
+    "<tr>" + cols.map(c => {
+      const v = c.render ? c.render(r) : esc(r[c.key]);
+      const cls = [c.num && "num", c.dim && "dim"].filter(Boolean).join(" ");
+      return `<td${cls ? ` class="${cls}"` : ""}>${v}</td>`;
+    }).join("") + "</tr>"
+  ).join("");
+  return `<div class="panel"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+const when = ts => new Date(ts).toLocaleString("en-IN",
+  { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+
+function stat(n, label, alert) {
+  return `<div class="stat${alert ? " alert" : ""}"><div class="n">${n}</div><div class="l">${label}</div></div>`;
+}
+
+async function load() {
+  const [hostels, tickets, outings, unallocated] = await Promise.all([
+    get("/api/hostels"),
+    get("/api/tickets/overdue"),
+    get("/api/outings/current"),
+    get("/api/students/unallocated"),
+  ]);
+
+  const free = hostels.reduce((a, h) => a + Number(h.free_beds), 0);
+  const beds = hostels.reduce((a, h) => a + Number(h.total_beds), 0);
+  const filled = beds - free;
+
+  document.getElementById("strip").innerHTML =
+    stat(free, "Beds available") +
+    stat(Math.round(100 * filled / beds) + "%", "Overall occupancy") +
+    stat(tickets.length, "Tickets overdue", tickets.length > 0) +
+    stat(outings.length, "Students out") +
+    stat(unallocated.length, "Awaiting a room");
+
+  document.getElementById("hostels").innerHTML = hostels.map(h => {
+    const pct = Number(h.occupancy_pct);
+    const tone = pct >= 95 ? "full" : pct >= 85 ? "high" : "";
+    return `
+      <div class="card">
+        <h3>${esc(h.hostel)}</h3>
+        <div class="free"><em>${h.free_beds}</em><span class="unit">beds free</span></div>
+        <div class="bar"><i class="${tone}" style="width:${pct}%"></i></div>
+        <div class="sub">${h.occupied} of ${h.total_beds} filled · ${pct}%</div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("tickets").innerHTML = table(tickets, [
+    { label: "Issue", key: "description" },
+    { label: "Category", render: r => `<span class="pill grey">${esc(r.category)}</span>` },
+    { label: "Location", dim: true, render: r => esc(r.hostel ? r.hostel + " " + r.room_number : "—") },
+    { label: "Days open", num: true, render: r =>
+        `<span class="pill ${r.days_open > 60 ? "red" : "amber"}">${r.days_open}</span>` },
+  ]);
+
+  document.getElementById("outings").innerHTML = table(outings, [
+    { label: "Student", key: "name" },
+    { label: "Roll number", dim: true, key: "roll_number" },
+    { label: "Destination", key: "destination" },
+    { label: "Left at", dim: true, render: r => when(r.left_at) },
+  ]);
+
+  document.getElementById("unallocated").innerHTML = table(unallocated, [
+    { label: "Student", key: "name" },
+    { label: "Roll number", dim: true, key: "roll_number" },
+    { label: "Programme", dim: true, key: "program" },
+  ]);
+
+  document.getElementById("foot").textContent =
+    "Live from PostgreSQL · " + new Date().toLocaleString("en-IN",
+      { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true });
+}
+
+load().catch(e => {
+  document.querySelector(".wrap").insertAdjacentHTML("beforeend",
+    `<div class="panel"><p class="empty">Could not load data — ${esc(e.message)}</p></div>`);
+});
+</script>
+</body>
+</html>
