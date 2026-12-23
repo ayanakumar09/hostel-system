@@ -4,8 +4,6 @@ Room allocation and maintenance tracking for three university hostels —
 
 PostgreSQL schema, FastAPI backend, and a dashboard for wardens.
 
-**Live:** [https://your-app.up.railway.app](https://your-app.up.railway.app)
-
 ![Dashboard](docs/images/Screenshot%202026-12-23%20at%209.41.07PM.png)
 
 <details>
